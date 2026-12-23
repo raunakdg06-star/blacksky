@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Sky from './Sky.jsx';
+import { Ticker, Skyline, Landing, Board } from './Extras.jsx';
 
 export default function App() {
   const [session, setSession] = useState(() => JSON.parse(sessionStorage.getItem('bs') || 'null'));
@@ -34,10 +35,11 @@ export default function App() {
       <button>{signup ? 'Create workspace' : 'Sign in'}</button>
       <button type="button" className="link" onClick={() => setSignup(!signup)}>{signup ? 'I already have an account' : 'Create a new workspace'}</button>
       {error && <p role="alert">{error}</p>}
-    </form></main></>;
+    </form></main><Landing /><footer>BLACKSKY prototype. Demo data is fictional.</footer></>;
 
   const open = data.incidents.filter(i => i.status === 'Open');
   return <><Sky /><header><b>BLACKSKY</b><nav>{['Overview', 'Suppliers', 'Components', 'Simulate', 'Incidents'].map(t => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}<button onClick={logout}>Sign out</button></nav></header>
+  <Ticker />
   <main>
     <h2 className="title">{tab}</h2>
     {error && <p role="alert">{error}</p>}
@@ -45,6 +47,8 @@ export default function App() {
       <div className={'status ' + (open.length ? 'bad' : '')}>{open.length ? `${open.length} active incident(s)` : 'No active incidents'}<small>{session.orgName}</small></div>
       <div className="grid">{[['Suppliers', data.suppliers.length], ['Components', data.components.length], ['Without alternate', data.components.filter(c => !c.alternate).length]].map(([k, v]) => <div className="panel stat" key={k}><strong>{v}</strong>{k}</div>)}</div>
       {!data.suppliers.length && <button onClick={async () => { await api('demo', 'POST'); load(); }}>Load fictional demo data</button>}
+      <Board data={data} />
+      <Skyline />
     </>}
     {tab === 'Suppliers' && <><form className="panel row" onSubmit={add('suppliers')}>{input('name', 'Name')}{input('reliability', 'Delivery reliability %', 'number')}{input('certExpiry', 'Certificate expiry', 'date', false)}<button>Add supplier</button></form>
       <div className="grid">{data.suppliers.map(s => <div className="panel" key={s._id}><h3>{s.name}</h3><p>{s.reliability}% reliable</p><p>{data.components.filter(c => c.supplier === s._id).length} dependent parts</p>{s.certExpiry && <p className={new Date(s.certExpiry) < new Date() ? 'Critical' : ''}>Certificate expires {s.certExpiry.slice(0, 10)}</p>}</div>)}</div></>}
@@ -60,5 +64,6 @@ export default function App() {
         <button onClick={async () => { if (await api('incidents', 'POST', { title: result.supplier + ' outage (simulated)', priority: result.level, actions: result.actions })) { await load(); setTab('Incidents'); } }}>Open recovery incident</button> <button onClick={() => print()}>Save report as PDF</button>
       </section>}</>}
     {tab === 'Incidents' && (data.incidents.length ? data.incidents.map(i => <div className="panel" key={i._id}><h3>{i.title}</h3><p className={i.priority}>{i.priority} priority, {i.status}</p>{i.tasks.map(t => <label className="task" key={t._id}><input type="checkbox" checked={t.done} onChange={async () => { await api(`incidents/${i._id}/tasks/${t._id}`, 'PATCH'); load(); }} />{t.title}</label>)}</div>) : <p>No incidents. Run a simulation to open one.</p>)}
-  </main></>;
+    {tab !== 'Overview' && <Skyline />}
+  </main><footer>BLACKSKY prototype. Demo data is fictional.</footer></>;
 }
