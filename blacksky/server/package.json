@@ -1,0 +1,1 @@
+{"name":"blacksky-api","type":"module","scripts":{"start":"node --env-file-if-exists=.env index.js"},"dependencies":{"express":"^5.1.0","mongoose":"^8.9.0","jsonwebtoken":"^9.0.2","bcryptjs":"^2.4.3"}}
