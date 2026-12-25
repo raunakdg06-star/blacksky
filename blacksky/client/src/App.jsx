@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Sky from './Sky.jsx';
 import { Ticker, Skyline, Landing, Board } from './Extras.jsx';
+import Banner from './Banner.jsx';
 
 export default function App() {
   const [session, setSession] = useState(() => JSON.parse(sessionStorage.getItem('bs') || 'null'));
@@ -42,6 +43,7 @@ export default function App() {
   <Ticker />
   <main>
     <h2 className="title">{tab}</h2>
+    <Banner tab={tab} />
     {error && <p role="alert">{error}</p>}
     {tab === 'Overview' && <>
       <div className={'status ' + (open.length ? 'bad' : '')}>{open.length ? `${open.length} active incident(s)` : 'No active incidents'}<small>{session.orgName}</small></div>
